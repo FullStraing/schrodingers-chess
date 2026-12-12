@@ -139,6 +139,20 @@ console.log('game: apply, capture, win');
   check('sqName is used for log squares', sqName(idx(7, 0)) === 'a1' && sqName(idx(0, 7)) === 'h8');
 }
 
+console.log('game: apply rejects illegal moves');
+{
+  const g = duelGame(2);
+  const seen = [];
+  g.onObservation((obs) => seen.push(obs));
+  let threw = false;
+  try { g.apply(idx(7, 0), idx(6, 1)); } catch { threw = true; }
+  check('apply throws on a diagonal rook move', threw);
+  check('rejected move leaves board, ply and turn untouched',
+    g.board.color[idx(7, 0)] === WHITE && g.board.color[idx(6, 1)] === 0
+    && g.ply === 0 && g.turn === WHITE);
+  check('rejected move publishes no legal observation', seen.length === 0);
+}
+
 if (failures.length) {
   console.log(`\n${failures.length} of ${checks} checks failed:`);
   for (const f of failures) console.log('  FAIL — ' + f);
