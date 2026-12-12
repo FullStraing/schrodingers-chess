@@ -121,6 +121,10 @@ export class Game {
   apply(from, to) {
     const board = this.board;
     const moveType = this.typeOf(from);
+    if (this.status !== 'playing' || board.color[from] !== this.turn
+        || !isLegal(board, from, to, moveType)) {
+      throw new Error(`illegal move ${from} -> ${to}`);
+    }
     const mover = board.color[from];
     const shownKind = board.kind[from];
     const captured = board.color[to] ? { kind: board.kind[to], color: board.color[to], pid: board.pid[to] } : null;
